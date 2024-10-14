@@ -1,9 +1,10 @@
 # Modbus MQTT Adapter
 
-This is a program to read a contiguous number of Modbus registers and transform them into a JSON
-object according to a given configuration. The result is then forwarded via MQTT. This can be useful
-if you have a PLC sharing some data (e.g. measurement values) and want to redirect them for central
-processing or storing.
+This is a program to read a contiguous number of Modbus registers and
+transform them into a JSON object according to a given
+configuration. The result is then forwarded via MQTT. This can be
+useful if you have a PLC sharing some data (e.g. measurement values)
+and want to redirect them for central processing or storing.
 
 
 ## Example
@@ -58,56 +59,73 @@ The register values will be transformed into this kind of object:
 ```
 
 
-# Features
+## Features
 
-* Supports most of the common PLC data types. Missing types can be easily added.
+* Supports most of the common PLC data types. Missing types can be
+  easily added.
 * Supports big endian as well as little endian register orders.
-* Multiple values of the same type (e.g. energy values for multiple phases) can be grouped into an
-  array without having to assign a name and configuration to each of them.
-* Reading values of multiple modules is supported given that the memory layout of each one is the
-  same.
-* Uses the asynchronous MQTT client from the
-  [Eclipse Paho Python library](https://github.com/eclipse/paho.mqtt.python). Sending of messages
-  happens independently from the main cycle, thus not affecting the run time even in case of a bad
-  connection.
-* All relevant settings can be set with command-line arguments
-  (using Python's [argparse](https://docs.python.org/3/library/argparse.html) library).
-* Uses Pythons [logging framework](https://docs.python.org/3/library/logging.html) with
-  a configurable log level. Messages are printed to the console and also saved to a log file. Log
-  files are automatically rotated after reaching a certain size, with older files getting deleted
+* Multiple values of the same type (e.g. energy values for multiple
+  phases) can be grouped into an array without having to assign a name
+  and configuration to each of them.
+* Reading values of multiple modules is supported given that the
+  memory layout of each one is the same.
+* Uses the asynchronous MQTT client from the [Eclipse Paho Python
+  library](https://github.com/eclipse/paho.mqtt.python). Sending of
+  messages happens independently from the main cycle, thus not
+  affecting the run time even in case of a bad connection.
+* All relevant settings can be set with command-line arguments (using
+  Python's [argparse](https://docs.python.org/3/library/argparse.html)
+  library).
+* Uses Pythons [logging
+  framework](https://docs.python.org/3/library/logging.html) with a
+  configurable log level. Messages are printed to the console and also
+  saved to a log file. Log files are automatically rotated after
+  reaching a certain size, with older files getting deleted
   automatically.
 
 
-# Limitations
+## Limitations
 
-* Data shared by the PLC over Modbus must be in one contiguous array, though the base address can be
-  defined freely.
-* Currently, only reading the input registers is supported (function code 4).
+* Data shared by the PLC over Modbus must be in one contiguous array,
+  though the base address can be defined freely.
+* Currently, only reading the input registers is supported (function
+  code 4).
 * Data can be read from one device only.
-* Configuration of the data layout is currently static and needs to be done by modifying the
-  `config.py` file.
-* The logging directory is currently hard-coded and cannot be changed by configuration.
+* Configuration of the data layout is currently static and needs to be
+  done by modifying the `config.py` file.
+* The logging directory is currently hard-coded and cannot be changed
+  by configuration.
 
 
-# Installation
+## Installation and Usage
 
-To create a reproducible environment, installation using [pipenv](https://pypi.org/project/pipenv/)
-is recommended: After checking out the repository, the `pipenv install` command creates a new Python
-environment with the dependencies necessary for the script. This environment can be made available
-in the terminal using `pipenv shell` or, alternatively, the script can be executed directly with
-`pipenv run ./main.py`.
+To create a reproducible environment, installation using
+[pipenv](https://pypi.org/project/pipenv/) is recommended: After
+checking out the repository, the `pipenv install` command creates a
+new Python environment with the dependencies necessary for the
+script. This environment can be made available in the terminal using
+`pipenv shell` or, alternatively, the script can be executed directly
+with `pipenv run ./main.py`.
 
-Alternatively, the script can be launched without pipenv if the dependencies specified in the
-`Pipfile` (currently paho-mqtt and pyModbusTCP) are installed and available in the system.
+Alternatively, the script can be launched without pipenv if the
+dependencies specified in the `Pipfile` (currently paho-mqtt and
+pyModbusTCP) are installed and available in the system.
+
+To use this programm, you need to program your PLC to share your
+desired data points over Modbus and adapt the configuration file
+(`config.py`) to reflect your setup. You may then run the script from
+the command line with `./main.py [PARAMETERS]`. Use `./main.py --help`
+to get an overview of the available settings.
 
 
-## As a systemd Unit
+### As a systemd Unit
 
-This script can be set up as a systemd unit and automatically started as a service together with the
-system. After the script with its dependencies has been installed, a file
-`modbus-mqtt-adapter.service` with the following content (adapting the user name, paths, and
-parameters as needed) must first be created under `/etc/systemd/system` or copied from this
-repository:
+This script can be set up as a systemd unit and automatically started
+as as a service together with the system. After the script with its
+dependencies has been installed, a file `modbus-mqtt-adapter.service`
+with the following content (adapting the user name, paths, and
+parameters as needed) must first be created under
+`/etc/systemd/system` or copied from this repository:
 ```
 [Unit]
 Description=Modbus->MQTT Adapter
@@ -139,20 +157,21 @@ $ systemctl restart modbus-mqtt-adapter
 $ systemctl status modbus-mqtt-adapter
 ```
 
-An important limitation is that the log outputs are not processed and stored by the systemd journal.
-Checking the logs is explained in the next section.
+An important limitation is that the log outputs are not processed and
+stored by the systemd journal. Checking the logs is explained in the
+next section.
 
 
-## Monitoring the Operation
+### Monitoring the Operation
 
-By default, the service saves log files named `main.log` in the `logs` folder during operation.  The
-latest output can be viewed with the command `tail logs/main.log` command. Live output with a higher
-number of lines is possible via the parameters `-f` and `-n`, e.g.: `tail -n 30 -f logs/main.log`
+By default, the service saves log files named `main.log` in the `logs`
+folder during operation. The latest output can be viewed with the
+command `tail logs/main.log` command. Live output with a higher number
+of lines is possible via the parameters `-f` and `-n`, e.g.: `tail -n
+30 -f logs/main.log`
 
 
-# Usage
+## License
 
-First of all, program your PLC to share your desired data points over Modbus and adapt the
-configuration file (`config.py`) to reflect your setup. You may then run the script from the
-command line with `./main.py [PARAMETERS]`. Use `./main.py --help` to get an overview of the
-available settings.
+The contents of this repository are licensed under the conditions of
+the [MIT License](LICENSE.md).
